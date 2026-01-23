@@ -1,26 +1,33 @@
-# Python
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-.Python
-env/
-venv/
-.venv/
-ENV/
 
-# Django
+# Distribution / packaging
+.Python
+build/
+dist/
+eggs/
+*.egg-info/
+*.egg
+
+# Django stuff
 *.log
 local_settings.py
 settings_local.py
 db.sqlite3
 db.sqlite3-journal
-
-# Media files
 media/
-
-# Static files (collected)
 staticfiles/
+
+# Environments
+.env
+.envrc
+.venv
+env/
+venv/
+ENV/
 
 # IDE
 .idea/
@@ -32,14 +39,16 @@ staticfiles/
 .DS_Store
 Thumbs.db
 
-# Environment
-.env
-*.env
-
-# Coverage
+# Testing
 htmlcov/
+.tox/
 .coverage
 .coverage.*
-
-# pytest
 .pytest_cache/
+.cache
+
+# mypy
+.mypy_cache/
+
+# Ruff
+.ruff_cache/
