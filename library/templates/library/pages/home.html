@@ -1,0 +1,137 @@
+{% extends 'library/base.html' %}
+{% load humanize %}
+
+{% block title %}Accueil - Bibliothèque Municipale{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-gradient-to-r from-blue-600 to-blue-800 rounded-xl text-white p-8 mb-8">
+    <div class="max-w-3xl">
+        <h1 class="text-4xl font-bold mb-4">Bienvenue à la Bibliothèque Municipale</h1>
+        <p class="text-xl mb-6">Découvrez notre collection de {{ total_books|intcomma }} livres et laissez-vous emporter par la lecture.</p>
+        <div class="flex flex-wrap gap-4">
+            <a href="{% url 'library:book_list' %}" class="bg-white text-blue-800 px-6 py-3 rounded-lg font-semibold hover:bg-blue-100 transition">
+                Explorer le catalogue
+            </a>
+            <a href="{% url 'library:loan_create' %}" class="border-2 border-white px-6 py-3 rounded-lg font-semibold hover:bg-white hover:text-blue-800 transition">
+                Emprunter un livre
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques rapides -->
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+    <div class="bg-white rounded-lg shadow p-6 text-center">
+        <div class="text-3xl font-bold text-blue-600">{{ total_books }}</div>
+        <div class="text-gray-600">Livres</div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 text-center">
+        <div class="text-3xl font-bold text-green-600">{{ total_authors }}</div>
+        <div class="text-gray-600">Auteurs</div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 text-center">
+        <div class="text-3xl font-bold text-purple-600">{{ total_categories }}</div>
+        <div class="text-gray-600">Catégories</div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 text-center">
+        <div class="text-3xl font-bold text-orange-600">{{ active_loans }}</div>
+        <div class="text-gray-600">Emprunts actifs</div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6 text-center">
+        <div class="text-3xl font-bold text-red-600">{{ overdue_loans }}</div>
+        <div class="text-gray-600">En retard</div>
+    </div>
+</div>
+
+<!-- Livres récents et Catégories populaires -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Livres récents -->
+    <div class="lg:col-span-2">
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b">
+                <h2 class="text-xl font-bold">Derniers ajouts</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {% for book in recent_books %}
+                    <a href="{% url 'library:book_detail' book.pk %}" class="block p-4 border rounded-lg hover:shadow-md transition">
+                        {% if book.cover_image %}
+                        <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-full h-40 object-cover rounded mb-3">
+                        {% else %}
+                        <div class="w-full h-40 bg-gray-200 rounded mb-3 flex items-center justify-center">
+                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                        </div>
+                        {% endif %}
+                        <h3 class="font-semibold text-sm line-clamp-2">{{ book.title }}</h3>
+                        <p class="text-gray-600 text-xs">{{ book.author }}</p>
+                        {% if book.is_available %}
+                        <span class="inline-block mt-2 px-2 py-1 bg-green-100 text-green-800 text-xs rounded">Disponible</span>
+                        {% else %}
+                        <span class="inline-block mt-2 px-2 py-1 bg-red-100 text-red-800 text-xs rounded">Indisponible</span>
+                        {% endif %}
+                    </a>
+                    {% empty %}
+                    <p class="text-gray-500 col-span-3">Aucun livre pour le moment.</p>
+                    {% endfor %}
+                </div>
+                <div class="mt-6 text-center">
+                    <a href="{% url 'library:book_list' %}" class="text-blue-600 hover:underline">Voir tous les livres</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Catégories populaires -->
+    <div>
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b">
+                <h2 class="text-xl font-bold">Catégories populaires</h2>
+            </div>
+            <div class="p-6">
+                <ul class="space-y-3">
+                    {% for category in popular_categories %}
+                    <li>
+                        <a href="{% url 'library:books_by_category' category.pk %}" class="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                            <span class="font-medium">{{ category.name }}</span>
+                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">{{ category.book_count }}</span>
+                        </a>
+                    </li>
+                    {% empty %}
+                    <li class="text-gray-500">Aucune catégorie.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Liens rapides -->
+        <div class="bg-white rounded-lg shadow mt-6">
+            <div class="p-6 border-b">
+                <h2 class="text-xl font-bold">Actions rapides</h2>
+            </div>
+            <div class="p-6 space-y-3">
+                <a href="{% url 'library:loan_create' %}" class="flex items-center p-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                    Nouvel emprunt
+                </a>
+                <a href="{% url 'library:book_search' %}" class="flex items-center p-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    Rechercher un livre
+                </a>
+                <a href="{% url 'library:overdue_loans' %}" class="flex items-center p-3 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Emprunts en retard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

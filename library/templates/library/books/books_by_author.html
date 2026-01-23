@@ -1,0 +1,88 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Livres de {{ author.full_name }} - Bibliothèque Municipale{% endblock %}
+
+{% block content %}
+<nav class="text-sm mb-6">
+    <ol class="flex items-center space-x-2 text-gray-600">
+        <li><a href="{% url 'library:home' %}" class="hover:text-blue-600">Accueil</a></li>
+        <li>/</li>
+        <li><a href="{% url 'library:author_list' %}" class="hover:text-blue-600">Auteurs</a></li>
+        <li>/</li>
+        <li><a href="{% url 'library:author_detail' author.pk %}" class="hover:text-blue-600">{{ author.full_name }}</a></li>
+        <li>/</li>
+        <li class="text-gray-900">Livres</li>
+    </ol>
+</nav>
+
+<div class="bg-white rounded-lg shadow p-6 mb-8">
+    <h1 class="text-3xl font-bold mb-2">Livres de {{ author.full_name }}</h1>
+    <p class="text-sm text-gray-500">{{ page_obj.paginator.count }} livre(s)</p>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+    {% for book in page_obj %}
+    <div class="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition">
+        <a href="{% url 'library:book_detail' book.pk %}">
+            {% if book.cover_image %}
+            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-full h-48 object-cover">
+            {% else %}
+            <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+            </div>
+            {% endif %}
+        </a>
+        <div class="p-4">
+            <a href="{% url 'library:book_detail' book.pk %}" class="block">
+                <h2 class="font-bold text-lg mb-1 line-clamp-2 hover:text-blue-600">{{ book.title }}</h2>
+            </a>
+            {% if book.category %}
+            <a href="{% url 'library:books_by_category' book.category.pk %}" class="text-gray-600 hover:text-blue-600 text-sm">
+                {{ book.category.name }}
+            </a>
+            {% endif %}
+            <div class="flex items-center justify-between mt-3">
+                <span class="text-xs text-gray-500">{{ book.publication_year }}</span>
+                {% if book.is_available %}
+                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+                    Disponible
+                </span>
+                {% else %}
+                <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">
+                    Indisponible
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12 text-gray-500">
+        <p>Aucun livre de cet auteur.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav class="flex justify-center">
+    <ul class="flex space-x-2">
+        {% if page_obj.has_previous %}
+        <li>
+            <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                Précédent
+            </a>
+        </li>
+        {% endif %}
+        {% if page_obj.has_next %}
+        <li>
+            <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                Suivant
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

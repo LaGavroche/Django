@@ -1,0 +1,121 @@
+{% extends 'library/base.html' %}
+
+{% block title %}{{ author.full_name }} - Bibliothèque Municipale{% endblock %}
+
+{% block content %}
+<nav class="text-sm mb-6">
+    <ol class="flex items-center space-x-2 text-gray-600">
+        <li><a href="{% url 'library:home' %}" class="hover:text-blue-600">Accueil</a></li>
+        <li>/</li>
+        <li><a href="{% url 'library:author_list' %}" class="hover:text-blue-600">Auteurs</a></li>
+        <li>/</li>
+        <li class="text-gray-900">{{ author.full_name }}</li>
+    </ol>
+</nav>
+
+<div class="bg-white rounded-lg shadow overflow-hidden mb-8">
+    <div class="md:flex">
+        <!-- Photo -->
+        <div class="md:w-1/4">
+            {% if author.photo %}
+            <img src="{{ author.photo.url }}" alt="{{ author.full_name }}" class="w-full h-auto object-cover">
+            {% else %}
+            <div class="w-full h-64 bg-gray-200 flex items-center justify-center">
+                <svg class="w-24 h-24 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Informations -->
+        <div class="md:w-3/4 p-6">
+            <h1 class="text-3xl font-bold mb-4">{{ author.full_name }}</h1>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                {% if author.nationality %}
+                <div>
+                    <span class="text-gray-500 text-sm">Nationalité</span>
+                    <p class="font-medium">{{ author.nationality }}</p>
+                </div>
+                {% endif %}
+                {% if author.birth_date %}
+                <div>
+                    <span class="text-gray-500 text-sm">Naissance</span>
+                    <p class="font-medium">{{ author.birth_date|date:"d/m/Y" }}</p>
+                </div>
+                {% endif %}
+                {% if author.death_date %}
+                <div>
+                    <span class="text-gray-500 text-sm">Décès</span>
+                    <p class="font-medium">{{ author.death_date|date:"d/m/Y" }}</p>
+                </div>
+                {% endif %}
+                <div>
+                    <span class="text-gray-500 text-sm">Livres</span>
+                    <p class="font-medium">{{ books.count }}</p>
+                </div>
+            </div>
+
+            {% if author.biography %}
+            <div class="mb-6">
+                <h2 class="text-lg font-bold mb-2">Biographie</h2>
+                <p class="text-gray-700 leading-relaxed">{{ author.biography }}</p>
+            </div>
+            {% endif %}
+
+            {% if author.website %}
+            <a href="{{ author.website }}" target="_blank" class="inline-flex items-center text-blue-600 hover:underline">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                </svg>
+                Site web officiel
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Livres de l'auteur -->
+<h2 class="text-2xl font-bold mb-6">Livres de {{ author.first_name }} {{ author.last_name }}</h2>
+
+{% if books %}
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    {% for book in books %}
+    <div class="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition">
+        <a href="{% url 'library:book_detail' book.pk %}">
+            {% if book.cover_image %}
+            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-full h-48 object-cover">
+            {% else %}
+            <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+            </div>
+            {% endif %}
+        </a>
+        <div class="p-4">
+            <a href="{% url 'library:book_detail' book.pk %}" class="block">
+                <h3 class="font-bold mb-1 line-clamp-2 hover:text-blue-600">{{ book.title }}</h3>
+            </a>
+            {% if book.category %}
+            <p class="text-gray-600 text-sm">{{ book.category.name }}</p>
+            {% endif %}
+            <div class="flex items-center justify-between mt-3">
+                <span class="text-xs text-gray-500">{{ book.publication_year }}</span>
+                {% if book.is_available %}
+                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">Disponible</span>
+                {% else %}
+                <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">Indisponible</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="bg-white rounded-lg shadow p-12 text-center text-gray-500">
+    <p>Aucun livre de cet auteur dans notre collection.</p>
+</div>
+{% endif %}
+{% endblock %}

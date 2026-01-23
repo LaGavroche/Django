@@ -1,0 +1,101 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Nouvel emprunt - Bibliothèque Municipale{% endblock %}
+
+{% block content %}
+<nav class="text-sm mb-6">
+    <ol class="flex items-center space-x-2 text-gray-600">
+        <li><a href="{% url 'library:home' %}" class="hover:text-blue-600">Accueil</a></li>
+        <li>/</li>
+        <li><a href="{% url 'library:loan_list' %}" class="hover:text-blue-600">Emprunts</a></li>
+        <li>/</li>
+        <li class="text-gray-900">Nouvel emprunt</li>
+    </ol>
+</nav>
+
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold mb-8">Nouvel emprunt</h1>
+
+    <div class="bg-white rounded-lg shadow p-8">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="space-y-6">
+                <!-- Livre -->
+                <div>
+                    <label for="id_book" class="block text-sm font-medium text-gray-700 mb-1">
+                        Livre *
+                    </label>
+                    {{ form.book }}
+                    {% if form.book.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.book.errors.0 }}</p>
+                    {% endif %}
+                    <p class="text-sm text-gray-500 mt-1">Seuls les livres disponibles sont affichés.</p>
+                </div>
+
+                <!-- Emprunteur -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="id_borrower_name" class="block text-sm font-medium text-gray-700 mb-1">
+                            Nom de l'emprunteur *
+                        </label>
+                        {{ form.borrower_name }}
+                        {% if form.borrower_name.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.borrower_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="id_borrower_email" class="block text-sm font-medium text-gray-700 mb-1">
+                            Email *
+                        </label>
+                        {{ form.borrower_email }}
+                        {% if form.borrower_email.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ form.borrower_email.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Carte bibliothèque -->
+                <div>
+                    <label for="id_library_card_number" class="block text-sm font-medium text-gray-700 mb-1">
+                        Numéro de carte bibliothèque *
+                    </label>
+                    {{ form.library_card_number }}
+                    {% if form.library_card_number.errors %}
+                    <p class="text-red-500 text-sm mt-1">{{ form.library_card_number.errors.0 }}</p>
+                    {% endif %}
+                    <p class="text-sm text-gray-500 mt-1">Format: BIB-XXXXXX (ex: BIB-123456)</p>
+                </div>
+
+                <!-- Notes -->
+                <div>
+                    <label for="id_notes" class="block text-sm font-medium text-gray-700 mb-1">
+                        Notes (optionnel)
+                    </label>
+                    {{ form.notes }}
+                </div>
+
+                <!-- Info -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <h3 class="font-medium text-blue-800 mb-2">Informations</h3>
+                    <ul class="text-sm text-blue-700 space-y-1">
+                        <li>- Durée de l'emprunt : 14 jours</li>
+                        <li>- Maximum 5 emprunts actifs par carte</li>
+                        <li>- Pénalité de retard : 0.50 EUR/jour</li>
+                    </ul>
+                </div>
+
+                <!-- Boutons -->
+                <div class="flex justify-end gap-4">
+                    <a href="{% url 'library:loan_list' %}" class="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition">
+                        Annuler
+                    </a>
+                    <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition">
+                        Créer l'emprunt
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

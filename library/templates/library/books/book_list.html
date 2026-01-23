@@ -1,0 +1,133 @@
+{% extends 'library/base.html' %}
+{% load library_tags %}
+
+{% block title %}Catalogue des livres - Bibliothèque Municipale{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold">Catalogue des livres</h1>
+    <a href="{% url 'library:export_books_csv' %}" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition text-sm">
+        Exporter CSV
+    </a>
+</div>
+
+<!-- Formulaire de recherche -->
+<div class="bg-white rounded-lg shadow p-6 mb-8">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Recherche</label>
+            {{ form.query }}
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Catégorie</label>
+            {{ form.category }}
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Auteur</label>
+            {{ form.author }}
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Langue</label>
+            {{ form.language }}
+        </div>
+        <div class="flex items-end gap-4">
+            <label class="flex items-center">
+                {{ form.available_only }}
+                <span class="ml-2 text-sm text-gray-700">Disponibles</span>
+            </label>
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">
+                Rechercher
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Résultats -->
+<p class="text-gray-600 mb-4">{{ total_count }} livre(s) trouvé(s)</p>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+    {% for book in page_obj %}
+    <div class="bg-white rounded-lg shadow overflow-hidden hover:shadow-lg transition">
+        <a href="{% url 'library:book_detail' book.pk %}">
+            {% if book.cover_image %}
+            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-full h-48 object-cover">
+            {% else %}
+            <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                <svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                </svg>
+            </div>
+            {% endif %}
+        </a>
+        <div class="p-4">
+            <a href="{% url 'library:book_detail' book.pk %}" class="block">
+                <h2 class="font-bold text-lg mb-1 line-clamp-2 hover:text-blue-600">{{ book.title }}</h2>
+            </a>
+            <a href="{% url 'library:author_detail' book.author.pk %}" class="text-gray-600 hover:text-blue-600 text-sm">
+                {{ book.author }}
+            </a>
+            <div class="flex items-center justify-between mt-3">
+                {% if book.category %}
+                <a href="{% url 'library:books_by_category' book.category.pk %}" class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded hover:bg-gray-200">
+                    {{ book.category.name }}
+                </a>
+                {% else %}
+                <span></span>
+                {% endif %}
+                {% if book.is_available %}
+                <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
+                    {{ book.available_copies }}/{{ book.total_copies }}
+                </span>
+                {% else %}
+                <span class="text-xs bg-red-100 text-red-800 px-2 py-1 rounded">
+                    Indisponible
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12 text-gray-500">
+        <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <p>Aucun livre trouvé.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav class="flex justify-center">
+    <ul class="flex space-x-2">
+        {% if page_obj.has_previous %}
+        <li>
+            <a href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if request.GET.author %}author={{ request.GET.author }}&{% endif %}{% if request.GET.language %}language={{ request.GET.language }}&{% endif %}{% if request.GET.available_only %}available_only=on&{% endif %}page={{ page_obj.previous_page_number }}" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                Précédent
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li><span class="px-4 py-2 bg-blue-600 text-white rounded-lg">{{ num }}</span></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li>
+                <a href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if request.GET.author %}author={{ request.GET.author }}&{% endif %}{% if request.GET.language %}language={{ request.GET.language }}&{% endif %}{% if request.GET.available_only %}available_only=on&{% endif %}page={{ num }}" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                    {{ num }}
+                </a>
+            </li>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <li>
+            <a href="?{% if request.GET.query %}query={{ request.GET.query }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}&{% endif %}{% if request.GET.author %}author={{ request.GET.author }}&{% endif %}{% if request.GET.language %}language={{ request.GET.language }}&{% endif %}{% if request.GET.available_only %}available_only=on&{% endif %}page={{ page_obj.next_page_number }}" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                Suivant
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'library/base.html' %}
+{% load library_tags %}
+
+{% block title %}Emprunts actifs - Bibliothèque Municipale{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <h1 class="text-3xl font-bold">Emprunts actifs</h1>
+    <div class="flex gap-4">
+        <a href="{% url 'library:overdue_loans' %}" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition text-sm">
+            Voir les retards
+        </a>
+        <a href="{% url 'library:loan_create' %}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm">
+            Nouvel emprunt
+        </a>
+    </div>
+</div>
+
+<!-- Filtres -->
+<div class="bg-white rounded-lg shadow p-6 mb-8">
+    <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Numéro de carte</label>
+            {{ form.library_card_number }}
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Nom emprunteur</label>
+            {{ form.borrower_name }}
+        </div>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Statut</label>
+            {{ form.status }}
+        </div>
+        <div class="flex items-end">
+            <button type="submit" class="w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">
+                Filtrer
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Liste -->
+<div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Livre</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Emprunteur</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Carte</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Emprunté le</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Retour prévu</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Statut</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y">
+            {% for loan in page_obj %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4">
+                    <a href="{% url 'library:book_detail' loan.book.pk %}" class="text-blue-600 hover:underline font-medium">
+                        {{ loan.book.title|truncatechars:30 }}
+                    </a>
+                    <div class="text-sm text-gray-500">{{ loan.book.author }}</div>
+                </td>
+                <td class="px-6 py-4">
+                    <div class="font-medium">{{ loan.borrower_name }}</div>
+                    <div class="text-sm text-gray-500">{{ loan.borrower_email }}</div>
+                </td>
+                <td class="px-6 py-4 text-gray-600">{{ loan.library_card_number }}</td>
+                <td class="px-6 py-4 text-gray-600">{{ loan.loan_date|date:"d/m/Y" }}</td>
+                <td class="px-6 py-4">
+                    <span class="{% if loan.is_overdue %}text-red-600 font-medium{% else %}text-gray-600{% endif %}">
+                        {{ loan.due_date|date:"d/m/Y" }}
+                    </span>
+                    {% if loan.is_overdue %}
+                    <div class="text-xs text-red-500">{{ loan|days_overdue }} jour(s) de retard</div>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4">
+                    {{ loan.status|loan_status_badge }}
+                </td>
+                <td class="px-6 py-4">
+                    <a href="{% url 'library:loan_return' loan.pk %}" class="text-green-600 hover:underline text-sm">
+                        Retourner
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                    Aucun emprunt actif.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav class="flex justify-center mt-8">
+    <ul class="flex space-x-2">
+        {% if page_obj.has_previous %}
+        <li>
+            <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                Précédent
+            </a>
+        </li>
+        {% endif %}
+        {% if page_obj.has_next %}
+        <li>
+            <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 border rounded-lg hover:bg-gray-100">
+                Suivant
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

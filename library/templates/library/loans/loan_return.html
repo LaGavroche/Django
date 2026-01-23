@@ -1,0 +1,100 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Retour de livre - Bibliothèque Municipale{% endblock %}
+
+{% block content %}
+<nav class="text-sm mb-6">
+    <ol class="flex items-center space-x-2 text-gray-600">
+        <li><a href="{% url 'library:home' %}" class="hover:text-blue-600">Accueil</a></li>
+        <li>/</li>
+        <li><a href="{% url 'library:loan_list' %}" class="hover:text-blue-600">Emprunts</a></li>
+        <li>/</li>
+        <li class="text-gray-900">Retour</li>
+    </ol>
+</nav>
+
+<div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold mb-8">Retour de livre</h1>
+
+    <!-- Récapitulatif de l'emprunt -->
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h2 class="text-lg font-bold mb-4">Récapitulatif de l'emprunt</h2>
+
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <span class="text-gray-500 text-sm">Livre</span>
+                <p class="font-medium">{{ loan.book.title }}</p>
+            </div>
+            <div>
+                <span class="text-gray-500 text-sm">Auteur</span>
+                <p class="font-medium">{{ loan.book.author }}</p>
+            </div>
+            <div>
+                <span class="text-gray-500 text-sm">Emprunteur</span>
+                <p class="font-medium">{{ loan.borrower_name }}</p>
+            </div>
+            <div>
+                <span class="text-gray-500 text-sm">Carte</span>
+                <p class="font-medium">{{ loan.library_card_number }}</p>
+            </div>
+            <div>
+                <span class="text-gray-500 text-sm">Date d'emprunt</span>
+                <p class="font-medium">{{ loan.loan_date|date:"d/m/Y" }}</p>
+            </div>
+            <div>
+                <span class="text-gray-500 text-sm">Retour prévu</span>
+                <p class="font-medium {% if loan.is_overdue %}text-red-600{% endif %}">
+                    {{ loan.due_date|date:"d/m/Y" }}
+                </p>
+            </div>
+        </div>
+
+        {% if penalty > 0 %}
+        <div class="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-red-800">Pénalité de retard</h3>
+                    <p class="text-sm text-red-600">{{ loan.days_overdue }} jour(s) de retard</p>
+                </div>
+                <div class="text-2xl font-bold text-red-600">
+                    {{ penalty|floatformat:2 }} EUR
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="mt-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+            <p class="text-green-800 font-medium">Retour dans les délais - Aucune pénalité</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Formulaire de retour -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-bold mb-4">Confirmer le retour</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.loan_id }}
+
+            <div class="mb-6">
+                <label for="id_notes" class="block text-sm font-medium text-gray-700 mb-1">
+                    Notes de retour (optionnel)
+                </label>
+                {{ form.notes }}
+                <p class="text-sm text-gray-500 mt-1">
+                    Notez l'état du livre ou toute observation particulière.
+                </p>
+            </div>
+
+            <div class="flex justify-end gap-4">
+                <a href="{% url 'library:loan_list' %}" class="px-6 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition">
+                    Annuler
+                </a>
+                <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition">
+                    Confirmer le retour
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

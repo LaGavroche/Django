@@ -1,0 +1,180 @@
+{% extends 'library/base.html' %}
+{% load humanize %}
+
+{% block title %}Tableau de bord - Bibliothèque Municipale{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold mb-8">Tableau de bord</h1>
+
+<!-- Statistiques générales -->
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="text-3xl font-bold text-blue-600">{{ stats.total_books }}</div>
+        <div class="text-gray-600 text-sm">Livres</div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="text-3xl font-bold text-green-600">{{ stats.total_authors }}</div>
+        <div class="text-gray-600 text-sm">Auteurs</div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="text-3xl font-bold text-purple-600">{{ stats.total_categories }}</div>
+        <div class="text-gray-600 text-sm">Catégories</div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="text-3xl font-bold text-indigo-600">{{ stats.total_copies|intcomma }}</div>
+        <div class="text-gray-600 text-sm">Exemplaires</div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="text-3xl font-bold text-teal-600">{{ stats.available_copies|intcomma }}</div>
+        <div class="text-gray-600 text-sm">Disponibles</div>
+    </div>
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="text-3xl font-bold text-orange-600">{{ loan_stats.total_loans }}</div>
+        <div class="text-gray-600 text-sm">Total emprunts</div>
+    </div>
+</div>
+
+<!-- Statistiques des emprunts -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-blue-50 border-l-4 border-blue-500 rounded-lg p-6">
+        <div class="text-2xl font-bold text-blue-700">{{ loan_stats.active_loans }}</div>
+        <div class="text-blue-600">Emprunts actifs</div>
+    </div>
+    <div class="bg-red-50 border-l-4 border-red-500 rounded-lg p-6">
+        <div class="text-2xl font-bold text-red-700">{{ loan_stats.overdue_loans }}</div>
+        <div class="text-red-600">En retard</div>
+    </div>
+    <div class="bg-green-50 border-l-4 border-green-500 rounded-lg p-6">
+        <div class="text-2xl font-bold text-green-700">{{ loan_stats.returned_loans }}</div>
+        <div class="text-green-600">Retournés</div>
+    </div>
+    <div class="bg-orange-50 border-l-4 border-orange-500 rounded-lg p-6">
+        <div class="text-2xl font-bold text-orange-700">{{ total_penalties|floatformat:2 }} EUR</div>
+        <div class="text-orange-600">Pénalités dues</div>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+    <!-- Top 5 des livres les plus empruntés -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+            <h2 class="text-xl font-bold">Livres les plus empruntés</h2>
+        </div>
+        <div class="p-6">
+            <table class="w-full">
+                <thead>
+                    <tr class="text-left text-gray-500 text-sm">
+                        <th class="pb-3">#</th>
+                        <th class="pb-3">Titre</th>
+                        <th class="pb-3 text-right">Emprunts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in popular_books %}
+                    <tr class="border-t">
+                        <td class="py-3 text-gray-500">{{ forloop.counter }}</td>
+                        <td class="py-3">
+                            <a href="{% url 'library:book_detail' book.pk %}" class="text-blue-600 hover:underline">
+                                {{ book.title|truncatechars:40 }}
+                            </a>
+                            <div class="text-sm text-gray-500">{{ book.author }}</div>
+                        </td>
+                        <td class="py-3 text-right">
+                            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">{{ book.loan_count }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="py-3 text-gray-500">Aucune donnée disponible.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Emprunts par catégorie -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+            <h2 class="text-xl font-bold">Emprunts par catégorie</h2>
+        </div>
+        <div class="p-6">
+            <div class="space-y-4">
+                {% for category in loans_by_category %}
+                <div>
+                    <div class="flex justify-between mb-1">
+                        <span class="font-medium">{{ category.name }}</span>
+                        <span class="text-gray-600">{{ category.loan_count }} emprunts</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        {% with max_loans=loans_by_category.0.loan_count %}
+                        {% if max_loans > 0 %}
+                        <div class="bg-blue-600 h-3 rounded-full" style="width: {% widthratio category.loan_count max_loans 100 %}%"></div>
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">Aucune donnée disponible.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Emprunts mensuels -->
+<div class="bg-white rounded-lg shadow mb-8">
+    <div class="p-6 border-b">
+        <h2 class="text-xl font-bold">Activité des 6 derniers mois</h2>
+    </div>
+    <div class="p-6">
+        {% if monthly_loans %}
+        <div class="flex items-end space-x-4 h-48">
+            {% for month_data in monthly_loans %}
+            <div class="flex-1 flex flex-col items-center">
+                <div class="w-full bg-blue-500 rounded-t" style="height: {% widthratio month_data.count monthly_loans.0.count 100 %}%"></div>
+                <div class="text-xs text-gray-500 mt-2">{{ month_data.month|date:"M" }}</div>
+                <div class="text-sm font-medium">{{ month_data.count }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-center py-8">Aucune donnée d'activité disponible.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="bg-white rounded-lg shadow">
+    <div class="p-6 border-b">
+        <h2 class="text-xl font-bold">Actions rapides</h2>
+    </div>
+    <div class="p-6 flex flex-wrap gap-4">
+        <a href="{% url 'library:loan_create' %}" class="flex items-center bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+            </svg>
+            Nouvel emprunt
+        </a>
+        <a href="{% url 'library:overdue_loans' %}" class="flex items-center bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            Voir les retards
+        </a>
+        <a href="{% url 'library:export_books_csv' %}" class="flex items-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+            </svg>
+            Exporter CSV
+        </a>
+        <a href="{% url 'admin:index' %}" class="flex items-center bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            Administration
+        </a>
+    </div>
+</div>
+{% endblock %}
